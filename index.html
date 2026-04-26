@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APEX LOTTERY VIP - ระบบจองพรีเมียม</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #001f3f;
+            --gold: #D4AF37;
+            --cream: #F5F5DC;
+            --dark: #000c18;
+            --white: #ffffff;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            font-family: 'Prompt', sans-serif;
+            background-color: var(--cream);
+            color: var(--navy);
+            height: 100%;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--dark);
+            border-bottom: 3px solid var(--gold);
+            padding: 1px 20px; 
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .logo { height: 150px; }
+
+        .nav-links a {
+            color: var(--gold);
+            text-decoration: none;
+            margin-left: 1px;
+            font-weight: 300;
+            font-size: 0.9rem;
+            border: 1px solid var(--gold);
+            padding: 5px 12px;
+            border-radius: 3px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            background-color: var(--gold);
+            color: var(--dark);
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 500px;
+            margin: 50px auto;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,31,63,0.1);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            text-align: center;
+        }
+
+        h2 { color: var(--navy); margin-bottom: 25px; font-weight: 600; }
+
+        .form-group { text-align: left; margin-bottom: 20px; }
+
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--navy); }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--gold); }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, var(--navy) 0%, var(--dark) 100%);
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            background: var(--gold);
+            color: var(--dark);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: none;
+            margin: 10px auto;
+            width: 30px; height: 30px;
+            border: 4px solid rgba(212, 175, 55, 0.3);
+            border-top: 4px solid var(--gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Floating LINE Button */
+        .float-line {
+            position: fixed; bottom: 30px; right: 20px;
+            background-color: var(--navy);
+            color: var(--gold);
+            padding: 12px 25px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            border: 2px solid var(--gold);
+            display: flex; align-items: center; gap: 10px;
+            transition: 0.3s;
+            z-index: 1000;
+        }
+
+        .float-line:hover { transform: scale(1.05); background-color: var(--gold); color: var(--navy); }
+
+        /* -------------------------------------- */
+        /* CSS สำหรับ Popup สวยๆ (Modal)             */
+        /* -------------------------------------- */
+        .popup-overlay {
+            display: none; 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 12, 24, 0.8); 
+            z-index: 2000; justify-content: center; align-items: center;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+
+        .popup-box {
+            background-color: var(--white);
+            padding: 30px 40px; border-radius: 15px;
+            text-align: center; max-width: 400px; width: 80%;
+            border: 2px solid var(--gold);
+            box-shadow: 0 10px 40px rgba(212, 175, 55, 0.2);
+            transform: translateY(-20px); transition: transform 0.3s ease;
+        }
+
+        .popup-box h3 { color: var(--navy); margin-top: 0; font-size: 1.5rem; }
+        .popup-box p { color: #333; margin-bottom: 25px; line-height: 1.6; white-space: pre-line; }
+        
+        .text-highlight { color: #d9534f; font-weight: 600; } /* สีแดงสำหรับเน้นเวลา */
+
+        .btn-close-popup {
+            background-color: var(--gold); color: var(--navy);
+            border: none; padding: 10px 25px; font-size: 1rem;
+            font-weight: 600; border-radius: 8px; cursor: pointer;
+            transition: 0.3s; width: 100%;
+        }
+
+        .btn-close-popup:hover { background-color: var(--navy); color: var(--gold); }
+
+        .popup-overlay.show { display: flex; opacity: 1; }
+        .popup-overlay.show .popup-box { transform: translateY(0); }
+
+        @media (max-width: 600px) { .container { margin: 20px; padding: 20px; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <img src="https://i.postimg.cc/131VCqk5/Apex1.png" alt="APEX Logo" class="logo">
+        <div class="nav-links">
+            <a href="https://www.thairath.co.th/lottery" target="_blank">ตรวจหวย</a>
+            <a href="https://www.thairath.co.th/tags/%E0%B9%80%E0%B8%A5%E0%B8%82%E0%B9%80%E0%B8%94%E0%B9%87%E0%B8%94%E0%B8%87%E0%B8%A7%E0%B8%94%E0%B8%99%E0%B8%B5%E0%B9%89" target="_blank">เลขดัง</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2>จองลอตเตอรี่ VIP</h2>
+        
+        <div class="form-group">
+            <label for="lottoNumber">เลขลอตเตอรี่ (6 หลัก)</label>
+            <input type="text" id="lottoNumber" placeholder="ระบุเลขที่ต้องการ..." maxlength="6" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+        </div>
+
+        <div class="form-group">
+            <label for="userPhone">เบอร์โทรศัพท์ติดต่อ</label>
+            <input type="tel" id="userPhone" placeholder="08x-xxx-xxxx" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+        </div>
+
+        <div id="loading" class="spinner"></div>
+        <button class="btn-submit" onclick="submitBooking()">ยืนยันการจองทันที</button>
+    </div>
+
+    <div id="customPopup" class="popup-overlay">
+        <div class="popup-box">
+            <h3 id="popupTitle">แจ้งเตือน</h3>
+            <p id="popupMessage">ข้อความรายละเอียด...</p>
+            <button class="btn-close-popup" onclick="closePopup()">ตกลง</button>
+        </div>
+    </div>
+
+    <a href="https://lin.ee/7axqupL" target="_blank" class="float-line">
+        <span>ติดต่อแอดมิน</span>
+    </a>
+
+    <script>
+        // ฟังก์ชันเปิด Popup
+        function showPopup(title, message) {
+            document.getElementById('popupTitle').innerText = title;
+            // ใช้ innerHTML เพื่อให้ใส่ tag <span> เปลี่ยนสีข้อความบางจุดได้
+            document.getElementById('popupMessage').innerHTML = message;
+            document.getElementById('customPopup').classList.add('show');
+        }
+
+        // ฟังก์ชันปิด Popup
+        function closePopup() {
+            document.getElementById('customPopup').classList.remove('show');
+        }
+
+        async function submitBooking() {
+            const lottoNumber = document.getElementById('lottoNumber').value;
+            const userPhone = document.getElementById('userPhone').value;
+            const loading = document.getElementById('loading');
+            const btn = document.querySelector('.btn-submit');
+
+            if (lottoNumber.length !== 6 || isNaN(lottoNumber)) {
+                showPopup("แจ้งเตือน", "กรุณาระบุเลขลอตเตอรี่ให้ครบ 6 หลักครับ");
+                return;
+            }
+
+            if (userPhone.length < 9) {
+                showPopup("แจ้งเตือน", "กรุณาระบุเบอร์โทรศัพท์ให้ถูกต้องครับ");
+                return;
+            }
+
+            const scriptUrl = "https://script.google.com/macros/s/AKfycbyhf06m8Zmni5owuw_c-d_gRSblwbXBiRX3eh3bk6j6/exec";
+
+            try {
+                loading.style.display = "block";
+                btn.style.display = "none";
+
+                const response = await fetch(scriptUrl, {
+                    method: 'POST',
+                    mode: 'no-cors', 
+                    cache: 'no-cache',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        lotteryNumber: lottoNumber,
+                        userPhone: userPhone
+                    })
+                });
+
+                // ข้อความแจ้งเตือนเมื่อจองสำเร็จ (เพิ่มเรื่อง 10 นาที)
+                const successMsg = `ระบบได้รับคำสั่งจองเลข <b>${lottoNumber}</b> เรียบร้อยแล้ว!
+                
+                <span class="text-highlight">⚠️ กรุณาชำระเงินภายใน 10 นาที</span>
+                เพื่อรักษาสิทธิ์การจองของท่าน
+                
+                แคปหน้าจอนี้แจ้งแอดมินทาง LINE ได้เลยครับ`;
+
+                showPopup("✅ รับข้อมูลเรียบร้อย!", successMsg);
+                
+                document.getElementById('lottoNumber').value = "";
+                document.getElementById('userPhone').value = "";
+
+            } catch (error) {
+                console.error("Error:", error);
+                showPopup("❌ เกิดข้อผิดพลาด", "ไม่สามารถติดต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้งครับ");
+            } finally {
+                loading.style.display = "none";
+                btn.style.display = "block";
+            }
+        }
+    </script>
+</body>
+</html>
